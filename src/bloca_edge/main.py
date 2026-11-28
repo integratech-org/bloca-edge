@@ -1,8 +1,10 @@
 import asyncio
 import logging
 
+from bloca_edge.batch import BatchManager
 from bloca_edge.config import get_settings
 from bloca_edge.handlers import Handlers
+from bloca_edge.heartbeat import HeartbeatSender
 from bloca_edge.mqtt import TOPIC_STATUS, TOPIC_TELEMETRY, MQTTClient
 from bloca_edge.status import StatusTracker
 from bloca_edge.store import Store
@@ -23,7 +25,8 @@ async def main() -> None:
     await store.open()
 
     try:
-        await store.start_batch("dev-batch")
+        batch = BatchManager(store=store)
+        await batch.resume()
 
         tracker = StatusTracker(stale_after_s=settings.status_stale_after_s)
 
@@ -34,6 +37,7 @@ async def main() -> None:
         handlers = Handlers(
             store=store,
             tracker=tracker,
+            batch=batch,
             ws=ws,
         )
 
@@ -45,9 +49,16 @@ async def main() -> None:
             },
         )
 
+        heartbeat = HeartbeatSender(
+            ws=ws,
+            tracker=tracker,
+            interval_s=settings.heartbeat_interval_s,
+        )
+
         async with asyncio.TaskGroup() as tg:
             tg.create_task(ws.run())
             tg.create_task(mqtt.run())
+            tg.create_task(heartbeat.run())
 
     finally:
         await store.close()

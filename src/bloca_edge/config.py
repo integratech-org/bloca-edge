@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     db_path: Path = Path("data/bloca.db")
 
     status_stale_after_s: float = 15.0
+    heartbeat_interval_s: float = 5.0
 
 
 @lru_cache
