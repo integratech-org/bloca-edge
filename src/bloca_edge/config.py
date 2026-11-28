@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -20,6 +21,10 @@ class Settings(BaseSettings):
     mqtt_client_id: str
     mqtt_clean_session: bool = False
     mqtt_keepalive: int = 60
+
+    db_path: Path = Path("data/bloca.db")
+
+    status_stale_after_s: float = 15.0
 
 
 @lru_cache
