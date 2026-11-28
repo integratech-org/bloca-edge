@@ -16,9 +16,9 @@ class Telemetry(BaseModel):
     phase: PhaseEnum
     phase_elapsed_s: int = Field(ge=0)
     temp_c: float
-    power_w: float
+    power_kw: float
     pressure_mpa: float
-    height_mm: float
+    height_cm: float
 
 
 class TelemetryMessage(BaseModel):
@@ -26,3 +26,18 @@ class TelemetryMessage(BaseModel):
 
     type: Literal["telemetry"] = "telemetry"
     payload: Telemetry
+
+
+class MachineStatus(StrEnum):
+    idle = "idle"
+    running = "running"
+    done = "done"
+    fault = "fault"
+    unknown = "unknown"  # edge-only: no fresh report from the ESP32
+
+
+class StatusMessage(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    type: Literal["status"] = "status"
+    status: MachineStatus
