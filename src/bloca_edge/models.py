@@ -41,8 +41,13 @@ class Status(BaseModel):
     status: MachineStatus
 
 
-class StatusMessage(BaseModel):
+class Heartbeat(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    status: MachineStatus
+
+
+class HeartbeatMessage(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
-    type: Literal["status"] = "status"
-    payload: Status
+    type: Literal["heartbeat"] = "heartbeat"
+    payload: Heartbeat

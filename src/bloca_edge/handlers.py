@@ -1,9 +1,9 @@
-import json
 import logging
 
 from pydantic import ValidationError
 
-from bloca_edge.models import Telemetry, TelemetryMessage
+from bloca_edge.batch import BatchManager
+from bloca_edge.models import Status, Telemetry, TelemetryMessage
 from bloca_edge.status import StatusTracker
 from bloca_edge.store import Store
 from bloca_edge.ws import WSClient
@@ -16,15 +16,26 @@ class Handlers:
         self,
         store: Store,
         tracker: StatusTracker,
+        batch: BatchManager,
         ws: WSClient,
     ) -> None:
         self._store = store
         self._tracker = tracker
+        self._batch = batch
         self._ws = ws
 
     async def handle_status(self, payload: bytes) -> None:
-        data = json.loads(payload)
-        logger.info("status: %s", data)
+        try:
+            msg = Status.model_validate_json(payload)
+        except ValidationError as exc:
+            logger.error("Invalid status data: %s", exc)
+            return
+
+        previous = self._tracker.update(msg.status)
+        if previous != msg.status:
+            logger.info("status: %s -> %s", previous, msg.status)
+
+        await self._batch.on_status(msg.status)
 
     async def handle_telemetry(self, payload: bytes) -> None:
         try:
@@ -33,13 +44,5 @@ class Handlers:
             logger.error("Invalid telemetry data: %s", exc)
             return
 
-        # if self._batch_id is not None:
-        #     await self._store.add_reading(
-        #         self._batch_id, telemetry.model_dump(mode="json")
-        #     )
-        # else:
-        #     logger.debug(
-        #         "Telemetry seq=%d with no open batch, not stored", telemetry.seq
-        #     )
-
+        await self._batch.on_telemetry(telemetry)
         await self._ws.send(TelemetryMessage(payload=telemetry))
