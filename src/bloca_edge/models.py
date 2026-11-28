@@ -36,8 +36,13 @@ class MachineStatus(StrEnum):
     unknown = "unknown"  # edge-only: no fresh report from the ESP32
 
 
+class Status(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    status: MachineStatus
+
+
 class StatusMessage(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     type: Literal["status"] = "status"
-    status: MachineStatus
+    payload: Status
