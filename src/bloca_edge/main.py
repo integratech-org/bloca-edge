@@ -5,6 +5,7 @@ from bloca_edge.batch import BatchManager
 from bloca_edge.config import get_settings
 from bloca_edge.handlers import Handlers
 from bloca_edge.heartbeat import HeartbeatSender
+from bloca_edge.monitor import StatusMonitor
 from bloca_edge.mqtt import TOPIC_STATUS, TOPIC_TELEMETRY, MQTTClient
 from bloca_edge.status import StatusTracker
 from bloca_edge.store import Store
@@ -29,6 +30,7 @@ async def main() -> None:
         await batch.resume()
 
         tracker = StatusTracker(stale_after_s=settings.status_stale_after_s)
+        monitor = StatusMonitor(tracker=tracker)
 
         ws = WSClient(
             settings=settings,
@@ -59,6 +61,7 @@ async def main() -> None:
             tg.create_task(ws.run())
             tg.create_task(mqtt.run())
             tg.create_task(heartbeat.run())
+            tg.create_task(monitor.run())
 
     finally:
         await store.close()
