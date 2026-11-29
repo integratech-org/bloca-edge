@@ -31,10 +31,7 @@ class Handlers:
             logger.error("Invalid status data: %s", exc)
             return
 
-        previous = self._tracker.update(msg.status)
-        if previous != msg.status:
-            logger.info("status: %s -> %s", previous, msg.status)
-
+        self._tracker.update(msg.status)
         await self._batch.on_status(msg.status)
 
     async def handle_telemetry(self, payload: bytes) -> None:
