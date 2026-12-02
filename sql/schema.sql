@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS readings
     phase_elapsed_s REAL,
     temp_c          REAL,
     power_kw        REAL,
-    pressure_mpa    REAL,
+    pressure_psi    REAL,
     height_cm       REAL,
     PRIMARY KEY (batch_id, seq)
 ) WITHOUT ROWID;

@@ -58,7 +58,7 @@ def tick():
         publish_status()
 
 
-def send(seq, phase, t, temp, kw, mpa, cm):
+def send(seq, phase, t, temp, kw, psi, cm):
     client.publish(
         "bloca/telemetry",
         json.dumps(
@@ -68,13 +68,13 @@ def send(seq, phase, t, temp, kw, mpa, cm):
                 "phase_elapsed_s": t,
                 "temp_c": round(temp, 2),
                 "power_kw": round(max(kw, 0), 3),
-                "pressure_mpa": round(max(mpa, 0), 4),
+                "pressure_psi": round(max(psi, 0), 2),
                 "height_cm": round(cm, 2),
             }
         ),
         qos=1,
     )
-    print(f"{seq:5d} {phase:11s} {temp:6.1f}C {kw:.2f}kW {mpa:.3f}MPa {cm:.1f}cm")
+    print(f"{seq:5d} {phase:11s} {temp:6.1f}C {kw:.2f}kW {psi:6.1f}psi {cm:.1f}cm")
 
 
 def run_batch():
@@ -84,20 +84,20 @@ def run_batch():
     # per-batch parameters
     target = u(120, 180)
     heat_tau, heat_s = u(220, 420), int(u(600, 1500))
-    peak_p = u(0.15, 0.6)
+    peak_p = u(20, 90)  # psi
     raw_h, final_h = u(90, 140), u(50, 60)  # mm
     comp_s = int(u(20, 60))
     cool_tau, cool_s = u(180, 360), int(u(480, 1200))
     amps = u(2.5, 7.5)
 
-    def out(seq, phase, t, temp, current, pressure, height_mm):
+    def out(seq, phase, t, temp, current, psi, height_mm):
         send(
             seq,
             phase,
             t,
             temp,
             max(current, 0) * VOLTAGE / 1000,
-            max(pressure, 0),
+            max(psi, 0),
             height_mm / 10,
         )
         tick()
@@ -118,7 +118,7 @@ def run_batch():
             t,
             temp,
             amps + 0.3 * math.sin(t / 4) + g(0, 0.15),
-            g(0.01, 0.005),
+            g(1.5, 0.7),
             raw_h + g(0, 0.4),
         )
         seq += 1
@@ -141,9 +141,7 @@ def run_batch():
 
     for t in range(cool_s):
         temp = AMBIENT + (temp_at_cool - AMBIENT) * math.exp(-t / cool_tau) + g(0, 0.3)
-        out(
-            seq, "cooling", t, temp, g(0.1, 0.08), g(0.005, 0.004), final_h + g(0, 0.15)
-        )
+        out(seq, "cooling", t, temp, g(0.1, 0.08), g(0.7, 0.6), final_h + g(0, 0.15))
         seq += 1
 
 

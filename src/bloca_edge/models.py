@@ -21,7 +21,7 @@ class Telemetry(BaseModel):
     phase_elapsed_s: int = Field(ge=0)
     temp_c: float
     power_kw: float
-    pressure_mpa: float
+    pressure_psi: float
     height_cm: float
 
 
