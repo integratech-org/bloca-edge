@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS readings
     batch_id        TEXT    NOT NULL REFERENCES batches (id) ON DELETE CASCADE,
     seq             INTEGER NOT NULL,
     ts              REAL    NOT NULL,
-    phase           TEXT,
+    phase           TEXT CHECK (phase IN ('heating', 'compression', 'cooling')),
     phase_elapsed_s REAL,
     temp_c          REAL,
     power_kw        REAL,
