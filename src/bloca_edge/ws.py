@@ -1,4 +1,5 @@
 import logging
+from collections.abc import Awaitable, Callable
 
 from pydantic import BaseModel
 from websockets.asyncio.client import connect
@@ -13,6 +14,7 @@ class WSClient:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
         self._ws = None
+        self._on_message: Callable[[str | bytes], Awaitable[None]] | None = None
 
     async def send(self, msg: BaseModel) -> None:
         if self._ws is None:
@@ -32,6 +34,14 @@ class WSClient:
             try:
                 async for message in websocket:
                     logger.info("Received message: %s", message)
+                    if self._on_message is None:
+                        continue
+                    try:
+                        await self._on_message(message)
+                    except Exception:
+                        logger.exception("Error handling WebSocket message")
             except ConnectionClosed:
                 logger.warning("WebSocket connection closed. Reconnecting...")
                 continue
+            finally:
+                self._ws = None

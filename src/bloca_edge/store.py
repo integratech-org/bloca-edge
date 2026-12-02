@@ -57,7 +57,7 @@ class Store:
         await self.db.execute(
             """
             INSERT OR IGNORE into readings
-            (batch_id, seq, ts, phase, phase_elapsed_s, temp_c, power_kw, pressure_mpa, height_cm)
+            (batch_id, seq, ts, phase, phase_elapsed_s, temp_c, power_kw, pressure_psi, height_cm)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
@@ -68,7 +68,7 @@ class Store:
                 r["phase_elapsed_s"],
                 r["temp_c"],
                 r["power_kw"],
-                r["pressure_mpa"],
+                r["pressure_psi"],
                 r["height_cm"],
             ),
         )

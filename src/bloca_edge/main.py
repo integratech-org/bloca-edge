@@ -2,6 +2,7 @@ import asyncio
 import logging
 
 from bloca_edge.batch import BatchManager
+from bloca_edge.commands import Commands
 from bloca_edge.config import get_settings
 from bloca_edge.handlers import Handlers
 from bloca_edge.heartbeat import HeartbeatSender
@@ -46,10 +47,13 @@ async def main() -> None:
         mqtt = MQTTClient(
             settings=settings,
             handlers={
-                TOPIC_STATUS: handlers.handle_status,
-                TOPIC_TELEMETRY: handlers.handle_telemetry,
+                TOPIC_STATUS: (handlers.handle_status, 1),
+                TOPIC_TELEMETRY: (handlers.handle_telemetry, 0),
             },
         )
+
+        commands = Commands(ws=ws, mqtt=mqtt, tracker=tracker)
+        ws._on_message = commands.handle
 
         heartbeat = HeartbeatSender(
             ws=ws,
