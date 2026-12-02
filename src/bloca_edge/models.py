@@ -51,3 +51,22 @@ class HeartbeatMessage(BaseModel):
 
     type: Literal["heartbeat"] = "heartbeat"
     payload: Heartbeat
+
+
+class StrengthInput(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    ldpe_pct: float = Field(ge=0, le=100)
+    readings: list[Telemetry] = Field(min_length=1)
+
+
+class StrengthResult(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    strength_mpa: float
+    model_version: str
+
+
+class SurfaceResult(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    surface_ok: bool
+    score: float
+    model_version: str
