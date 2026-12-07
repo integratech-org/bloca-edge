@@ -26,7 +26,7 @@ class WSClient:
 
     async def run(self) -> None:
         s = self._settings
-        headers = {"Authorization": f"Bearer {s.device_token}"}
+        headers = {"Authorization": f"Bearer {s.machine_token}"}
 
         async for websocket in connect(s.cloud_ws_url, additional_headers=headers):
             logger.info("WebSocket connected to %s", s.cloud_ws_url)

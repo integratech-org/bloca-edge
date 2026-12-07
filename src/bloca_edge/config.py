@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     )
 
     cloud_ws_url: str
-    device_token: str
+    machine_token: str
 
     mqtt_host: str = "localhost"
     mqtt_port: int = 1883
